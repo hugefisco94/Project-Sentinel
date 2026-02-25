@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Sentinel — HBM Supply Chain Monitor</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-dim: #8b949e;
+            --accent: #58a6ff;
+            --green: #3fb950;
+            --amber: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 80px 0 60px;
+            border-bottom: 1px solid var(--border);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            max-width: 700px;
+            margin: 0 auto 32px;
+        }
+        .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-green { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+        .badge-amber { background: rgba(210,153,34,0.15); color: var(--amber); border: 1px solid rgba(210,153,34,0.3); }
+        .badge-red { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+        .badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+        .badge-purple { background: rgba(188,140,255,0.15); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+
+        /* Section */
+        section { padding: 60px 0; border-bottom: 1px solid var(--border); }
+        section:last-child { border-bottom: none; }
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            color: var(--text);
+        }
+        h2 .icon { margin-right: 8px; }
+
+        /* Cards Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: var(--accent); }
+        .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent); }
+        .card p { color: var(--text-dim); font-size: 0.95rem; }
+
+        /* Architecture Diagram */
+        .arch {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            overflow-x: auto;
+        }
+        .arch pre {
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            line-height: 1.4;
+        }
+
+        /* CLI Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th, td { padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: rgba(88,166,255,0.08); color: var(--accent); font-weight: 600; }
+        td code {
+            background: rgba(88,166,255,0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: var(--green);
+        }
+
+        /* Quick Start */
+        .codeblock {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            overflow-x: auto;
+        }
+        .codeblock code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: var(--green);
+        }
+        .codeblock .comment { color: var(--text-dim); }
+
+        /* Stats */
+        .stats { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin: 40px 0; }
+        .stat {
+            text-align: center;
+            padding: 20px 32px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-width: 140px;
+        }
+        .stat .number { font-size: 2rem; font-weight: 800; color: var(--accent); }
+        .stat .label { font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; }
+
+        /* Links */
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 8px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: var(--bg); }
+        .btn-primary:hover { background: #79c0ff; text-decoration: none; }
+        .btn-secondary { border: 1px solid var(--border); color: var(--text); }
+        .btn-secondary:hover { border-color: var(--accent); text-decoration: none; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+        footer a { color: var(--text-dim); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Hero -->
+    <div class="hero">
+        <h1>Project Sentinel</h1>
+        <p class="subtitle">
+            AI-Augmented HBM Supply Chain Monitor &amp; Strategic Early Warning System.
+            OSINT-driven risk assessment for semiconductor chokepoints.
+        </p>
+        <div class="badges">
+            <span class="badge badge-green">v2.1.0</span>
+            <span class="badge badge-blue">Python</span>
+            <span class="badge badge-amber">SQLite</span>
+            <span class="badge badge-red">HBM Supply Chain</span>
+            <span class="badge badge-purple">AI Swarm</span>
+        </div>
+        <div style="margin-top: 32px;">
+            <a href="https://github.com/Swn94/Project-Sentinel" class="btn btn-primary">View on GitHub</a>
+            <a href="https://huggingface.co/datasets/hugefiasco94/sentinel-osint-data" class="btn btn-secondary">HuggingFace Dataset</a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><div class="number">72</div><div class="label">Unit Tests</div></div>
+        <div class="stat"><div class="number">5</div><div class="label">CLI Commands</div></div>
+        <div class="stat"><div class="number">9</div><div class="label">Source Modules</div></div>
+        <div class="stat"><div class="number">90+</div><div class="label">LLM Models</div></div>
+    </div>
+
+    <!-- Features -->
+    <section>
+        <h2><span class="icon">&#9889;</span>Features</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>OSINT Signal Collection</h3>
+                <p>Automated scraping from Google News RSS, think tank feeds, and government sources with keyword-based relevance scoring.</p>
+            </div>
+            <div class="card">
+                <h3>AI-Powered Analysis</h3>
+                <p>LLM-driven signal analysis via AI Swarm — Gemini, DeepSeek, Qwen, and more. Generates intelligence briefings automatically.</p>
+            </div>
+            <div class="card">
+                <h3>PII/Secret Sanitization</h3>
+                <p>Powered by <a href="https://github.com/Swn94/dataclaw">dataclaw</a> — detects and redacts API keys, tokens, emails, IP addresses from collected signals.</p>
+            </div>
+            <div class="card">
+                <h3>HuggingFace Export</h3>
+                <p>One-command dataset publishing to HuggingFace Hub. Structured JSONL format ready for ML training and analysis.</p>
+            </div>
+            <div class="card">
+                <h3>Risk Scoring Engine</h3>
+                <p>Composite risk assessment across kinetic, economic, and policy dimensions. RED/AMBER/GREEN threat classification.</p>
+            </div>
+            <div class="card">
+                <h3>Export Control Detection</h3>
+                <p>Identify potential sanctions evasion patterns and multi-hop smuggling routes via recursive CTE supply chain analysis.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section>
+        <h2><span class="icon">&#128736;</span>Architecture</h2>
+        <div class="arch">
+<pre>
+┌──────────────────┐    ┌──────────────────┐    ┌──────────────────┐
+│  OSINT Collector  │───▶│    Sanitizer     │───▶│  Risk Pipeline   │
+│  (collector.py)   │    │  (sanitizer.py)  │    │  (sentinel.py)   │
+│  RSS + Web Scrape │    │  dataclaw PII    │    │  SQLite + scoring│
+└──────────────────┘    └──────────────────┘    └──────────────────┘
+                                                         │
+                              ┌───────────────────────────┤
+                              ▼                           ▼
+                     ┌──────────────────┐    ┌──────────────────┐
+                     │   AI Analyzer    │    │    Exporter       │
+                     │  (analyzer.py)   │    │  (exporter.py)    │
+                     │  LLM Swarm API   │    │  HuggingFace Hub  │
+                     └──────────────────┘    └──────────────────┘
+</pre>
+        </div>
+    </section>
+
+    <!-- CLI Reference -->
+    <section>
+        <h2><span class="icon">&#128187;</span>CLI Reference</h2>
+        <table>
+            <thead>
+                <tr><th>Command</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>sentinel run [--ai]</code></td><td>Full risk assessment pipeline (with optional AI analysis)</td></tr>
+                <tr><td><code>sentinel collect</code></td><td>Collect OSINT signals from RSS feeds and web pages</td></tr>
+                <tr><td><code>sentinel sanitize</code></td><td>Scan and redact secrets/PII from collected signals</td></tr>
+                <tr><td><code>sentinel export</code></td><td>Export signals as local JSONL or to HuggingFace</td></tr>
+                <tr><td><code>sentinel status</code></td><td>Show database status and latest assessment</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Quick Start -->
+    <section>
+        <h2><span class="icon">&#128640;</span>Quick Start</h2>
+        <div class="codeblock">
+<code><span class="comment"># Clone &amp; install</span>
+git clone https://github.com/Swn94/Project-Sentinel.git
+cd Project-Sentinel
+pip install -r requirements.txt
+
+<span class="comment"># Optional: dataclaw for PII sanitization</span>
+pip install git+https://github.com/Swn94/dataclaw.git
+
+<span class="comment"># Configure</span>
+cp .env.example .env
+
+<span class="comment"># Collect &rarr; Analyze &rarr; Export</span>
+sentinel collect
+sentinel run --ai
+sentinel export --hf-repo username/sentinel-data</code>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            <a href="https://github.com/Swn94/Project-Sentinel">GitHub</a> &middot;
+            <a href="https://huggingface.co/datasets/hugefiasco94/sentinel-osint-data">Dataset</a> &middot;
+            <a href="https://github.com/Swn94/Project-Sentinel/blob/master/LICENSE">MIT License</a>
+        </p>
+        <p style="margin-top: 8px;">Project Sentinel v2.1.0 &mdash; AI-Augmented HBM Supply Chain Monitor</p>
+    </footer>
+</div>
+
+</body>
+</html>
