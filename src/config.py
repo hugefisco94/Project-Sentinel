@@ -33,9 +33,13 @@ LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "30"))
 
 # ── OSINT Collection ──
 OSINT_FEEDS = [
-    "https://cset.georgetown.edu/feed/",
+    # Google News RSS — reliable, no 403
+    "https://news.google.com/rss/search?q=HBM+semiconductor+export+control&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=SK+Hynix+Samsung+chip+restriction&hl=en-US&gl=US&ceid=US:en",
+    # BIS (Commerce Department) — public feed
+    "https://www.bis.doc.gov/index.php?option=com_content&view=category&id=5&Itemid=367&format=feed&type=rss",
+    # CSIS — may 403 from some IPs, kept as fallback
     "https://www.csis.org/feeds/all",
-    "https://carnegieendowment.org/feeds/rss",
 ]
 OSINT_KEYWORDS = [
     "HBM",
@@ -51,6 +55,11 @@ OSINT_KEYWORDS = [
     "SMIC",
 ]
 COLLECTION_TIMEOUT = int(os.getenv("COLLECTION_TIMEOUT", "15"))
+OSINT_EXTRA_URLS = [
+    # Direct webpage scraping fallbacks
+    "https://www.bis.doc.gov/index.php/policy-guidance/lists-of-parties-of-concern",
+    "https://www.semiconductors.org/news-events/latest-news/",
+]
 
 # ── Risk Thresholds ──
 RISK_RED = 0.75

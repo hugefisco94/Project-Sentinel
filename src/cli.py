@@ -160,5 +160,83 @@ def status(db: str | None) -> None:
         conn.close()
 
 
+@main.command(name="export")
+@click.option("--signals", "-s", default=None, help="Signals JSONL file path")
+@click.option("--output", "-o", default=None, help="Output dataset JSONL path")
+@click.option("--hf-repo", default=None, help="HuggingFace repo ID (e.g. user/sentinel-data)")
+@click.option("--hf-token", default=None, help="HuggingFace API token (or set HF_TOKEN env)")
+@click.option("--private/--public", default=True, help="Make HF dataset private")
+def export_cmd(
+    signals: str | None,
+    output: str | None,
+    hf_repo: str | None,
+    hf_token: str | None,
+    private: bool,
+) -> None:
+    """Export signals as a dataset (local JSONL and/or HuggingFace)."""
+    from src.exporter import load_signals, export_to_jsonl, export_to_huggingface
+    from src.config import SIGNALS_JSONL
+
+    console.print(Panel("[bold cyan]Dataset Export[/]", border_style="blue"))
+
+    signals_path = signals or str(SIGNALS_JSONL)
+    data = load_signals(signals_path)
+    if not data:
+        console.print("[yellow]No signals to export.[/]")
+        return
+
+    console.print(f"  Loaded [bold]{len(data)}[/] signals")
+
+    # Local export
+    if output:
+        count = export_to_jsonl(data, output)
+        console.print(f"  Exported [bold green]{count}[/] rows → {output}")
+
+    # HuggingFace export
+    if hf_repo:
+        url = export_to_huggingface(data, repo_id=hf_repo, token=hf_token, private=private)
+        if url:
+            console.print(f"  Published → [bold blue]{url}[/]")
+        else:
+            console.print("  [red]HuggingFace export failed[/]")
+
+    if not output and not hf_repo:
+        # Default: export to data/export.jsonl
+        default_out = str(Path(signals_path).parent / "export.jsonl")
+        count = export_to_jsonl(data, default_out)
+        console.print(f"  Exported [bold green]{count}[/] rows → {default_out}")
+
+
+@main.command()
+@click.option("--signals", "-s", default=None, help="Signals JSONL file path")
+@click.option("--custom-redact", "-r", multiple=True, help="Custom strings to redact")
+def sanitize(signals: str | None, custom_redact: tuple[str]) -> None:
+    """Scan and redact secrets/PII from collected signals."""
+    from src.sanitizer import sanitize_batch, scan_for_secrets
+    from src.config import SIGNALS_JSONL
+
+    console.print(Panel("[bold cyan]Signal Sanitization[/]", border_style="blue"))
+
+    signals_path = Path(signals or str(SIGNALS_JSONL))
+    if not signals_path.exists():
+        console.print("[yellow]No signals file found.[/]")
+        return
+
+    data = []
+    with open(signals_path, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                data.append(json.loads(line))
+
+    custom = list(custom_redact) if custom_redact else None
+    sanitized, count = sanitize_batch(data, custom_redact=custom)
+
+    # Write back
+    with open(signals_path, "w", encoding="utf-8") as f:
+        for sig in sanitized:
+            f.write(json.dumps(sig, ensure_ascii=False) + "\n")
+
+    console.print(f"  Scanned [bold]{len(data)}[/] signals, redacted [bold red]{count}[/] secrets")
+
 if __name__ == "__main__":
     main()

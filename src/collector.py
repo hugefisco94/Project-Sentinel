@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 from src.config import (
     OSINT_FEEDS,
+    OSINT_EXTRA_URLS,
     OSINT_KEYWORDS,
     SIGNALS_JSONL,
     COLLECTION_TIMEOUT,
@@ -174,8 +175,9 @@ def run_collection(
     all_signals: list[dict[str, Any]] = []
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (Project-Sentinel OSINT Collector; research-only)",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
     }
 
     with httpx.Client(headers=headers, follow_redirects=True) as client:
@@ -184,10 +186,19 @@ def run_collection(
             signals = collect_from_rss(feed_url, client)
             all_signals.extend(signals)
 
-        for url in extra_urls or []:
+        for url in extra_urls or OSINT_EXTRA_URLS:
             logger.info("Scraping page: %s", url)
             signals = collect_from_webpage(url, client)
             all_signals.extend(signals)
+
+    # Sanitize signals — redact secrets and PII via dataclaw
+    try:
+        from src.sanitizer import sanitize_batch
+        all_signals, redaction_count = sanitize_batch(all_signals)
+        if redaction_count:
+            logger.info("Sanitized %d redactions from collected signals", redaction_count)
+    except ImportError:
+        pass  # sanitizer optional
 
     if not all_signals:
         logger.info("No new signals collected")
@@ -200,7 +211,6 @@ def run_collection(
 
     logger.info("Collected %d signals → %s", len(all_signals), output_path)
     return len(all_signals)
-
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")

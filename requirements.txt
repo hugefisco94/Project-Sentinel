@@ -8,3 +8,5 @@ rich>=13.0.0
 click>=8.1.0
 jsonschema>=4.20.0
 feedparser>=6.0.0
+huggingface_hub>=0.20.0
+# dataclaw (optional, from git): pip install git+https://github.com/Swn94/dataclaw.git

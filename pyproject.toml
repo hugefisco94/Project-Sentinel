@@ -1,6 +1,6 @@
 [project]
 name = "project-sentinel"
-version = "2.0.0"
+version = "2.1.0"
 description = "AI-Augmented HBM Supply Chain Monitor & Strategic Early Warning System"
 readme = "README.md"
 license = {text = "MIT"}
@@ -16,10 +16,12 @@ dependencies = [
     "click>=8.1.0",
     "jsonschema>=4.20.0",
     "feedparser>=6.0.0",
+    "huggingface_hub>=0.20.0",
 ]
 
 [project.optional-dependencies]
 gpu = ["torch>=2.0.0", "transformers>=4.40.0", "accelerate>=0.25.0"]
+dataclaw = ["dataclaw @ git+https://github.com/Swn94/dataclaw.git"]
 dev = ["pytest>=8.0.0", "ruff>=0.4.0"]
 
 [project.scripts]
